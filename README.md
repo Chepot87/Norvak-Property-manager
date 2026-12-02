@@ -1,25 +1,25 @@
 # Norvak Property Manager
 
-Aplicación web en español para administrar alquileres. V1 es un prototipo local, con datos ficticios solamente.
+Aplicación web en español para administrar alquileres. V1.1 es un prototipo local que inicia sin registros.
 
 ## Cómo usar
 
-1. Abre `index.html` en un navegador, o publica el repositorio en GitHub Pages (Settings → Pages → Deploy from a branch → main / root).
-2. Explora los ejemplos incluidos.
-3. En Configuración puedes empezar vacío o restaurar la demostración.
-4. Agrega apartamentos, crea contratos y registra pagos por mes de renta. Los depósitos se registran por separado.
-5. Exporta reportes CSV, imprime recibos de prueba y descarga respaldos JSON.
+1. Abre la aplicación en GitHub Pages o `index.html` en el navegador.
+2. Agrega uno o varios apartamentos. La opción masiva permite numerarlos por edificio o dirección, hasta 250 por operación.
+3. Registra contratos e inquilinos y luego pagos por mes de renta.
+4. En Contratos, usa Crear documento para preparar un borrador imprimible desde cero o precargar datos de un contrato registrado. El documento no guarda un nuevo contrato ni una firma electrónica. Debe revisarse legalmente antes de firmar.
+5. Exporta CSV, imprime recibos de prueba y descarga respaldos JSON.
 
-## Alcance de V1
+## Alcance y seguridad
 
-- Dashboard, unidades, contratos e inquilinos, pagos parciales, depósitos, mantenimiento y reportes.
-- Alertas de vencimiento de contratos dentro de 90 días y atrasos del mes seleccionado.
-- Renta mensual completa, sin prorrateo automático ni penalidades. Pagos por período de renta, con fecha de cobro independiente. Los depósitos no cuentan como ingresos de renta.
-- Guarda cambios en localStorage del navegador. No hay login, cifrado propio, sincronización ni alertas push. Los archivos de respaldo no están cifrados. No utilizar información real de inquilinos, contratos o pagos hasta implementar autenticación y base de datos privada con controles de acceso.
-- Código estático HTML/CSS/JavaScript, sin dependencias ni compilación.
+- Inicio vacío para usuarios nuevos. Los registros locales previos se conservan; para borrar datos de prueba anteriores usa Configuración → Borrar todos los registros, previa copia de seguridad.
+- Dashboard, búsqueda de apartamentos, contratos, pagos parciales, depósitos, mantenimiento y reportes.
+- Alertas de vencimientos dentro de 90 días y atrasos del mes seleccionado. Renta mensual completa sin prorrateo automático ni penalidades.
+- Datos en localStorage, sin login, cifrado propio, sincronización, aislamiento de propietarios ni alertas externas. No introducir datos reales hasta implementar seguridad y acceso privado. Respaldos sin cifrado.
+- HTML/CSS/JavaScript sin dependencias.
 
 ## Próximos pasos
 
-Autenticación y base de datos privada (por ejemplo Supabase con políticas RLS), almacenamiento privado de documentos, historial de auditoría, respaldos y alertas automáticas. Validar todos los flujos en navegadores móviles y escritorio antes de uso real.
+Autenticación y base de datos privada con aislamiento por propietario, documentos privados, historial de auditoría y alertas. Validar flujos completos en dispositivos móviles y escritorio. Revisar requisitos legales de contratos según jurisdicción.
 
 Desarrollado por Norvak Web.
