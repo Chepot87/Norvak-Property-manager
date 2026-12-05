@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Norvak Property Manager</title>
 <style>
@@ -38,9 +39,14 @@
 .guide .steps{gap:8px}.guide .steps button{min-height:48px}.unit-draft .actions{gap:8px}.unit-draft button{min-height:44px;min-width:44px}
 @media(max-width:400px){#unitWizard .uw-foot{display:grid;grid-template-columns:1fr}#unitWizard .uw-foot .primary{order:-1}}
 .first-unit-fields{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.first-unit-fields label{flex:1 1 160px;max-width:280px}.first-unit-fields button{min-width:130px}@media(max-width:400px){.first-unit-fields label,.first-unit-fields button{max-width:none;width:100%}}
-</style></head><body><header><div class="brand"><div class="logo">N.</div><div><strong>Norvak Property Manager</strong><small>Administra tus alquileres sin complicaciones.</small></div></div><span class="version">V1.4 · Prototipo local</span></header>
-<nav aria-label="Navegación principal" id="nav"></nav><main><div class="notice" role="note"><strong>Modo de prueba.</strong> Usa datos ficticios únicamente. Los registros se guardan en este navegador, sin cuenta, cifrado propio ni sincronización. No introduzcas datos personales o financieros reales.</div><div id="app"></div></main><footer>Norvak Web · Property Manager V1.4</footer>
+.stash-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stash-badge{font-size:12px;border:1px solid #526b5b;border-radius:20px;padding:6px 10px;color:#d8efe1}.stash-tabs{display:flex;gap:8px;margin-bottom:14px}.stash-tabs button{flex:1}
+</style></head><body><header><div class="brand"><div class="logo">N.</div><div><strong>Norvak Property Manager</strong><small>Administra tus alquileres sin complicaciones.</small></div></div><div class="stash-bar"><span id="stashStatus" class="stash-badge">Cuenta: local</span><button type="button" id="stashAccountBtn" class="secondary small">Iniciar sesión / Cuenta</button><span class="version">V1.4 · m-stash</span></div></header>
+<nav aria-label="Navegación principal" id="nav"></nav><main><div class="notice" role="note"><strong>Modo de sincronización y prueba.</strong> Los datos se guardan en este navegador y, al iniciar sesión en m-stash, se sincronizan en tu cuenta. No introduzcas datos personales o financieros reales sin verificar tu entorno.</div><div id="app"></div></main><footer>Norvak Web · Property Manager V1.4</footer>
 <dialog id="dialog"><form id="form"><h2 id="dialogTitle"></h2><div class="formgrid" id="fields"></div><div id="formError" class="error" role="alert"></div><div class="dialogfoot"><button type="button" class="secondary" id="cancel">Cancelar</button><button class="primary" type="submit">Guardar</button></div></form></dialog><div id="toast" class="toast" role="status" hidden></div><dialog id="unitWizard" aria-labelledby="uwTitle"><form id="uwForm" novalidate><div id="uwContent"></div></form></dialog>
+<dialog id="stashDialog" aria-labelledby="stashTitle"><h2 id="stashTitle">Cuenta m-stash</h2><div id="stashBody"></div><div id="stashError" class="error" role="alert"></div><div class="dialogfoot"><button type="button" class="secondary" id="stashClose">Cerrar</button></div></dialog>
+
+<script src="https://m-stash.com/mstash-embed.js" data-app-key="pk_ysnGKQCzvPykzexta-SM_Jn3VgRbisxf" data-persist="session"></script>
+
 <script>
 const {cents,money,iso,today,month,lastDay,due,active,paid,balance,deposit,status,overlap,days}=(function(){
 const cents=x=>Math.round(Number(x)*100);
@@ -75,7 +81,7 @@ const card=(label,value,note='',accent=false)=>'<div class="card"><small>'+esc(l
 const table=(headers,rows)=>rows.length?'<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td data-label="'+esc(headers[i])+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty('Todavía no hay registros.');
 const monthInput=()=>'<label>Mes de renta<input type="month" id="period" value="'+esc(period)+'" required></label>';
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,3500)}
-function save(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;storageError=false;return true}catch(e){toast('No se pudo guardar. Revisa el almacenamiento del navegador.');return false}}
+function save(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;storageError=false;syncToStash(next);return true}catch(e){toast('No se pudo guardar. Revisa el almacenamiento del navegador.');return false}}
 function summary(m){const list=state.leases.filter(l=>active(l,m));return {list,expected:list.reduce((a,l)=>a+l.rent,0),received:list.reduce((a,l)=>a+paid(state,l,m),0),pending:list.reduce((a,l)=>a+balance(state,l,m),0)}}
 function rentRows(list){return list.map(l=>[esc(unitName(l.unit)),esc(l.tenant),esc(due(l,period)),money(l.rent),money(paid(state,l,period)),money(balance(state,l,period)),tag(status(state,l,period)),button('Registrar pago','newPayment',l.id)])}
 
@@ -104,8 +110,8 @@ if(page==='Pagos'){out=heading('Pagos de renta','Registra pagos completos o parc
 if(page==='Depósitos'){out=heading('Depósitos','Controla depósitos por separado de los ingresos de renta.',button('+ Movimiento','newDeposit','','primary'))+'<section class="panel"><h2>Balance por contrato</h2>'+table(['Contrato','Depósito acordado','Balance retenido','Acción'],state.leases.map(l=>[esc(leaseName(l.id)),money(l.depositDue),money(deposit(state,l)),button('Registrar','newDeposit',l.id)]))+'</section><section class="panel"><h2>Historial de movimientos</h2>'+table(['Fecha','Contrato','Tipo','Cantidad','Nota','Acciones'],state.deposits.map(d=>[esc(d.date),esc(leaseName(d.lease)),esc(d.kind),money(d.amount),esc(d.notes),button('Editar','editDeposit',d.id)+' '+button('Eliminar','deleteDeposit',d.id,'danger small')]))+'</section>'}
 if(page==='Mantenimiento'){out=heading('Mantenimiento','Lleva un registro de reparaciones y gastos.',button('+ Reparación','newMaintenance','','primary'))+'<section class="panel">'+table(['Apartamento','Trabajo','Fecha','Costo','Estado','Acciones'],state.maintenance.map(x=>[esc(unitName(x.unit)),esc(x.title),esc(x.date),money(x.amount),tag(x.status),button('Editar','editMaintenance',x.id)+' '+button('Eliminar','deleteMaintenance',x.id,'danger small')]))+'</section>'}
 if(page==='Reportes'){const cash=state.payments.filter(p=>p.date.startsWith(period)).reduce((a,p)=>a+p.amount,0),expenses=state.maintenance.filter(p=>p.date.startsWith(period)&&p.status==='Completado').reduce((a,p)=>a+p.amount,0);out=heading('Reportes','Resumen mensual. No sustituye una contabilidad formal.',button('Exportar CSV','csv')+' '+button('Imprimir / PDF','print'))+'<div class="filter" style="margin-bottom:16px">'+monthInput()+'</div><div class="cards">'+card('Renta esperada',money(q.expected),'Según contrato')+card('Recibido para este mes',money(q.received),'Por período de renta')+card('Cobrado en el mes',money(cash),'Según fecha del pago')+card('Balance de caja estimado',money(cash-expenses),'Cobros menos reparaciones completadas',true)+'</div><section class="panel"><h2>Detalle del mes</h2><p>Gastos de mantenimiento registrados: '+money(expenses)+'. No incluye impuestos, servicios u otros gastos. La renta del mes es completa, sin prorrateo automático.</p>'+table(['Apartamento','Inquilino','Vence','Renta','Recibido','Balance','Estado','Acción'],rentRows(q.list))+'</section>'}
-if(page==='Configuración'){out=heading('Configuración','Respaldos y almacenamiento local.')+helpUnits()+'<section class="panel"><h2>Respaldo local</h2><p>Exporta una copia JSON de tus registros de prueba. No se sincroniza ni se guarda en una nube. Guarda el archivo en un lugar privado.</p><div class="actions">'+button('Descargar respaldo','backup')+' '+button('Importar respaldo','import')+'</div><input type="file" id="importFile" accept=".json,application/json" hidden style="display:none"></section><section class="panel"><h2>Empezar desde cero</h2><p>Descarga un respaldo antes de borrar todos los registros de este navegador. Esta acción no se puede deshacer.</p><div class="actions">'+button('Borrar todos los registros','clear','','danger')+'</div></section><section class="panel"><h2>Próxima versión</h2><p>Autenticación, base de datos privada, sincronización, alertas fuera de la aplicación y documentos. Por ahora no se deben registrar datos reales.</p></section>'}
-$('app').innerHTML=(hasDraft()&&['Inicio','Apartamentos'].includes(page)?draftBanner():'')+(storageError?'<p class="error">No se pudieron leer los datos locales. No hay garantía de persistencia.</p>':'')+out;}
+if(page==='Configuración'){out=heading('Configuración','Respaldos, sincronización en m-stash y almacenamiento local.')+stashPanel()+helpUnits()+'<section class="panel"><h2>Respaldo local</h2><p>Exporta una copia JSON de tus registros de prueba. Guarda el archivo en un lugar privado.</p><div class="actions">'+button('Descargar respaldo','backup')+' '+button('Importar respaldo','import')+'</div><input type="file" id="importFile" accept=".json,application/json" hidden style="display:none"></section><section class="panel"><h2>Empezar desde cero</h2><p>Descarga un respaldo antes de borrar todos los registros de este navegador. Esta acción no se puede deshacer.</p><div class="actions">'+button('Borrar todos los registros','clear','','danger')+'</div></section><section class="panel"><h2>Integración m-stash</h2><p>Los registros se guardan localmente y se sincronizan en la colección privada <code>norvak-state</code> de tu usuario en m-stash cuando inicias sesión.</p></section>'}
+$('app').innerHTML=(hasDraft()&&['Inicio','Apartamentos'].includes(page)?draftBanner():'')+(storageError?'<p class="error">No se pudieron leer los datos locales. No hay garantía de persistencia.</p>':'')+out;updateStashUI()}
 const kinds={Unit:'units',Lease:'leases',Payment:'payments',Deposit:'deposits',Maintenance:'maintenance'};
 const names={Unit:'apartamento',Lease:'contrato',Payment:'pago',Deposit:'movimiento de depósito',Maintenance:'reparación'};
 function field(name,label,value='',kind='text',opts=[],attrs=''){return '<label'+(kind==='textarea'?' class="wide"':'')+'>'+esc(label)+(kind==='select'?'<select name="'+name+'" required>'+opts.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(v)===String(value)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':kind==='textarea'?'<textarea name="'+name+'" maxlength="1000">'+esc(value)+'</textarea>':'<input name="'+name+'" type="'+kind+'" value="'+esc(value)+'" '+attrs+'>')+'</label>'}
@@ -199,5 +205,159 @@ uw.addEventListener('input',e=>{const k=e.target.dataset.uwField;if(!k||!unitDra
 uw.addEventListener('change',e=>{if(!unitDraft)return;const d=unitDraft;if(e.target.dataset.uwField==='count'){commitCount(d);persistDraft();return}if(e.target.dataset.uwPricing){const mode=e.target.dataset.uwPricing;d.different=mode==='different';markDraft();persistDraft();renderWizard('[data-uw-pricing="'+mode+'"]')} });
 uw.addEventListener('click',e=>{const b=e.target.closest('[data-uw]');if(!b)return;const a=b.dataset.uw,i=Number(b.dataset.index);if(a==='later'||a==='contract'){uw.close();uwDone=false;render();if(a==='contract')openForm('Lease');return}if(a==='exit')return exitWizard();if(a==='discard')return discardUnitDraft();if(a==='resume')return openUnitWizard(unitDraft.mode,true);if(a==='restart'){if(!confirm('¿Descartar el registro anterior y comenzar uno nuevo?'))return;const mode=uw.dataset.newMode||'manual';clearUnitDraft();if(!state.units.length&&onboardingChoice==='guided')setOnboarding('');return openUnitWizard(mode)}const d=unitDraft;if(!d)return;const selector='[data-uw="'+a+'"][data-index="'+b.dataset.index+'"]';if(a==='plus'||a==='minus'){d.count=String(Math.max(1,Math.min(250,(validCount(d.count)?Number(d.count):1)+(a==='plus'?1:-1))));commitCount(d);markDraft();persistDraft();renderWizard(selector);return}if(a==='back'){uwEditing=-1;delete d.pendingEdit;d.step=d.mode==='manual'?1:Math.max(1,d.step-1);persistDraft();renderWizard('#uwTitle');return}if(a==='freeStart'){const n=nextFreeStart(d);if(n!==null){d.start=String(n);markDraft();persistDraft();renderWizard('#uw-start')}return}if(a==='editRow'){if(uwEditing>=0)return showUwErrors({general:'Aplica o cancela el cambio de la fila abierta primero.'});const r=draftRows().find(r=>r.index===i);if(!r)return;uwEditing=i;d.pendingEdit={index:i,name:r.name,address:r.address,price:r.price};renderWizard('#uw-row-name');return}if(a==='cancelRow'){const idx=uwEditing;uwEditing=-1;delete d.pendingEdit;persistDraft();renderWizard('[data-uw="editRow"][data-index="'+idx+'"]');return}if(a==='applyRow'){const idx=uwEditing,name=$('uw-row-name').value.trim(),address=$('uw-row-address').value.trim(),price=$('uw-row-price').value,err={};if(!name||name.length>150)err['row-name']='Escribe un nombre válido.';if(address.length>250)err['row-address']='La dirección debe tener hasta 250 caracteres.';if(Number.isNaN(parseEstimate(price)))err['row-price']='Escribe una renta estimada válida o déjala en blanco.';const key=unitKey(name,address);if(state.units.some(u=>unitKey(u.name,u.address)===key)||draftRows().some(r=>r.index!==idx&&!r.skipped&&unitKey(r.name,r.address)===key))err['row-name']='Ya existe ese nombre y dirección. Cambia uno de los dos.';if(Object.keys(err).length)return showUwErrors(err);const old=draftRows().find(r=>r.index===idx);d.overrides[idx]={...d.overrides[idx],name,address};if(parseEstimate(price)!==parseEstimate(old.price)){if(d.quickSingle){d.price=price;d.different=false;delete d.prices[idx]}else{if(!d.different){d.different=true;for(const [k,o] of Object.entries(d.overrides))if(o.price!==undefined)d.prices[k]=o.price}d.prices[idx]=price}}delete d.pendingEdit;uwEditing=-1;markDraft();persistDraft();renderWizard('[data-uw="editRow"][data-index="'+idx+'"]');return}if(a==='skipRow'||a==='includeRow'){if(uwEditing>=0)return showUwErrors({general:'Aplica o cancela el cambio de la fila abierta primero.'});d.skipped[i]=a==='skipRow';markDraft();persistDraft();renderWizard('[data-uw="'+(a==='skipRow'?'includeRow':'skipRow')+'"][data-index="'+i+'"]');return}});
 
+/* m-stash integration */
+const STASH_TYPE='norvak-state', STASH_SLUG='portfolio';
+let stashUser=null, stashTab='login', stashSyncing=false, stashSyncTimer=null;
+const stashDialog=$('stashDialog');
+
+function isAuthError(err){return !!(err&&(err.status===401||(err.body&&err.body.error==='unauthorized')))}
+function handleStashAuthFailure(){if(window.mStash&&typeof window.mStash.logout==='function')window.mStash.logout();stashUser=null;updateStashUI();toast('Sesión expirada. Inicia sesión de nuevo.')}
+
+function updateStashUI(){
+  const signedIn=!!(window.mStash&&window.mStash.token);
+  const badge=$('stashStatus'), btn=$('stashAccountBtn');
+  if(badge)badge.textContent=signedIn?'m-stash: conectado'+(stashUser?.username?' (@'+stashUser.username+')':''):'m-stash: sin sesión';
+  if(btn)btn.textContent=signedIn?'Cuenta ('+(stashUser?.username||'activa')+')':'Iniciar sesión / Cuenta';
+}
+
+function stashPanel(){
+  const signedIn=!!(window.mStash&&window.mStash.token);
+  return '<section class="panel"><h2>Sincronización con m-stash</h2><p>'+(signedIn?'Sesión activa en m-stash. Puedes sincronizar ahora o subir/bajar tu portafolio en la colección <code>'+esc(STASH_TYPE)+'</code>.':'Inicia sesión o crea una cuenta en m-stash para respaldar y sincronizar tus registros en la nube.')+'</p><div class="actions">'+(signedIn?button('Sincronizar ahora','stashSyncNow','','primary')+button('Descargar desde m-stash','stashPull')+button('Cerrar sesión','stashLogout','','danger'):button('Iniciar sesión / Registrarse','stashOpenAuth','','primary'))+'</div></section>';
+}
+
+function renderStashDialog(){
+  const signedIn=!!(window.mStash&&window.mStash.token);
+  $('stashError').textContent='';
+  if(signedIn){
+    $('stashTitle').textContent='Sesión de m-stash';
+    $('stashBody').innerHTML='<p>Conectado a m-stash'+(stashUser?.email?' como <strong>'+esc(stashUser.email)+'</strong>':'')+'.</p><div class="actions" style="margin-top:14px"><button type="button" class="primary" data-stash-act="pull">Cargar desde m-stash</button><button type="button" class="secondary" data-stash-act="push">Subir estado local</button><button type="button" class="danger" data-stash-act="logout">Cerrar sesión</button></div>';
+    return;
+  }
+  $('stashTitle').textContent=stashTab==='signup'?'Crear cuenta en m-stash':'Iniciar sesión en m-stash';
+  $('stashBody').innerHTML='<div class="stash-tabs"><button type="button" class="'+(stashTab==='login'?'primary':'secondary')+'" data-stash-tab="login">Iniciar sesión</button><button type="button" class="'+(stashTab==='signup'?'primary':'secondary')+'" data-stash-tab="signup">Registrarse</button></div><form id="stashAuthForm" class="formgrid">'+(stashTab==='signup'?'<label class="wide">Usuario (3–32 caracteres, minúsculas/números/-/_)<input name="username" required pattern="[a-z0-9_-]{3,32}" autocomplete="username"></label>':'')+'<label class="wide">Correo electrónico<input name="email" type="email" required autocomplete="email"></label><label class="wide">Contraseña'+(stashTab==='signup'?' (mínimo 12 caracteres)':'')+'<input name="password" type="password" required '+(stashTab==='signup'?'minlength="12"':'')+' autocomplete="'+(stashTab==='signup'?'new-password':'current-password')+'"></label><div class="dialogfoot wide"><button type="submit" class="primary">'+(stashTab==='signup'?'Crear cuenta':'Entrar')+'</button></div></form>';
+}
+
+function openStashDialog(tab='login'){
+  stashTab=tab;
+  renderStashDialog();
+  if(!stashDialog.open)stashDialog.showModal();
+}
+
+async function pullFromStash(silent=false){
+  if(!window.mStash||!window.mStash.token)return;
+  try{
+    const res=await window.mStash.me.get(STASH_TYPE,STASH_SLUG);
+    const remote=res?.data;
+    if(remote&&validBackup(remote)){
+      try{localStorage.setItem(KEY,JSON.stringify(remote))}catch{}
+      state=remote;
+      storageError=false;
+      render();
+      if(!silent)toast('Datos cargados desde m-stash.');
+    }else if(!silent){
+      toast('No hay registros guardados aún en m-stash.');
+    }
+  }catch(err){
+    if(isAuthError(err))return handleStashAuthFailure();
+    if(err&&err.status===404){if(!silent)toast('Aún no existe un portafolio en m-stash.');return}
+    if(!silent)$('stashError').textContent=err?.body?.error||err?.message||'No se pudo cargar desde m-stash.';
+  }
+}
+
+async function pushToStash(nextState=state,silent=true){
+  if(!window.mStash||!window.mStash.token||stashSyncing)return;
+  stashSyncing=true;
+  const payload={slug:STASH_SLUG,title:'Norvak Property Manager State',visibility:'private',data:nextState};
+  try{
+    try{
+      await window.mStash.me.update(STASH_TYPE,STASH_SLUG,payload);
+    }catch(err){
+      if(isAuthError(err))return handleStashAuthFailure();
+      if(err&&err.status===404){
+        await window.mStash.me.create(STASH_TYPE,payload);
+      }else{
+        throw err;
+      }
+    }
+    if(!silent)toast('Sincronizado con m-stash.');
+  }catch(err){
+    if(isAuthError(err))return handleStashAuthFailure();
+    if(!silent)toast(err?.body?.error||err?.message||'No se pudo sincronizar con m-stash.');
+  }finally{
+    stashSyncing=false;
+  }
+}
+
+function syncToStash(nextState){
+  if(!window.mStash||!window.mStash.token)return;
+  clearTimeout(stashSyncTimer);
+  stashSyncTimer=setTimeout(()=>pushToStash(nextState,true),250);
+}
+
+$('stashAccountBtn').addEventListener('click',()=>openStashDialog(window.mStash?.token?'account':'login'));
+$('stashClose').addEventListener('click',()=>stashDialog.close());
+stashDialog.addEventListener('click',e=>{
+  const tabBtn=e.target.closest('[data-stash-tab]');
+  if(tabBtn){stashTab=tabBtn.dataset.stashTab;renderStashDialog();return}
+  const actBtn=e.target.closest('[data-stash-act]');
+  if(!actBtn)return;
+  const act=actBtn.dataset.stashAct;
+  if(act==='logout'){
+    window.mStash?.logout?.();
+    stashUser=null;
+    updateStashUI();
+    renderStashDialog();
+    render();
+    toast('Sesión cerrada.');
+  }else if(act==='pull'){
+    pullFromStash(false).then(()=>{if(!$('stashError').textContent)stashDialog.close()});
+  }else if(act==='push'){
+    pushToStash(state,false).then(()=>stashDialog.close());
+  }
+});
+stashDialog.addEventListener('submit',async e=>{
+  if(e.target.id!=='stashAuthForm')return;
+  e.preventDefault();
+  $('stashError').textContent='';
+  const v=Object.fromEntries(new FormData(e.target));
+  try{
+    if(!window.mStash)throw Error('m-stash no está disponible.');
+    const res=stashTab==='signup'
+      ?await window.mStash.signup({email:v.email.trim(),password:v.password,username:v.username.trim()})
+      :await window.mStash.login({email:v.email.trim(),password:v.password});
+    stashUser=res?.user||null;
+    updateStashUI();
+    stashDialog.close();
+    await pullFromStash(true);
+    render();
+    toast(stashTab==='signup'?'Cuenta creada y conectada a m-stash.':'Sesión iniciada en m-stash.');
+  }catch(err){
+    $('stashError').textContent=err?.body?.error||err?.message||'Error de autenticación en m-stash.';
+  }
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-action]');
+  if(!b)return;
+  const a=b.dataset.action;
+  if(a==='stashOpenAuth')openStashDialog('login');
+  else if(a==='stashLogout'){window.mStash?.logout?.();stashUser=null;updateStashUI();render();toast('Sesión cerrada.')}
+  else if(a==='stashSyncNow')pushToStash(state,false);
+  else if(a==='stashPull')pullFromStash(false);
+});
+
+if(window.mStash&&typeof window.mStash.subscribe==='function'){
+  window.mStash.subscribe(token=>{
+    if(!token)stashUser=null;
+    updateStashUI();
+    if(page==='Configuración')render();
+  });
+}
+
 render();
+if(window.mStash&&window.mStash.token){
+  pullFromStash(true);
+}
 </script></body></html>
+
+```
