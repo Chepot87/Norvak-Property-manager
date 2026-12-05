@@ -2,11 +2,11 @@ https://chepot87.github.io/Norvak-Property-manager/
 
 # Norvak Property Manager
 
-Aplicación web en español para administrar alquileres. V1.1 es un prototipo local que inicia sin registros.
+Aplicación web bilingüe (español e inglés) para administrar alquileres. V1.5 es un prototipo local que inicia sin registros.
 
 ## Cómo usar
 
-1. Abre la aplicación en GitHub Pages o `index.html` en el navegador.
+1. Abre la aplicación en GitHub Pages o `index.html` en el navegador. Usa **Idioma / Language** en el encabezado para cambiar entre Español y English. La preferencia se conserva en este navegador sin modificar los registros.
 2. Agrega uno o varios apartamentos. La opción masiva permite numerarlos por edificio o dirección, hasta 250 por operación.
 3. Registra contratos e inquilinos y luego pagos por mes de renta.
 4. En Contratos, usa Crear documento para preparar un borrador imprimible desde cero o precargar datos de un contrato registrado. El documento no guarda un nuevo contrato ni una firma electrónica. Debe revisarse legalmente antes de firmar.
